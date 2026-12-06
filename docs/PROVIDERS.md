@@ -9,15 +9,19 @@ A provider is listed in the app only when its integration is real. "Tested" alwa
 | Twitch VOD | embedded (official embed) | yes | yes | no | Implemented. Tested against a fake SDK; **not** tested against live Twitch. |
 | Twitch clip | embedded | no | no | no | Shown only, everyone presses play. Not remote-controllable. |
 | Twitch live | - | - | - | - | Refused with an explanation. |
+| Direct video file | embedded (HTML5 `<video>`) | yes | yes | yes | Implemented (used by the Movies section). Authorized `https` video files on allowlisted hosts only; unit/integration tested with a fake `<video>`; not tested against a real archive.org file. See [MEDIA_PROVIDERS.md](MEDIA_PROVIDERS.md). |
 | Netflix | companion (our extension) | yes | yes (full API adapter only) | no | Implemented. Mock-page tested only; **not verified on real Netflix**. See [NETFLIX.md](NETFLIX.md). |
 | Plex | - | - | - | - | **Not implemented** (see below). |
 | Jellyfin | - | - | - | - | **Not implemented** (see below). |
 | Prime Video, Disney+, JioHotstar, SonyLIV, ZEE5, Crunchyroll | - | - | - | - | **Not implemented** (see below). |
 
+> This page is about **playback** providers. Where titles are *discovered* (Movies section) is a separate, pluggable registry: [MEDIA_PROVIDERS.md](MEDIA_PROVIDERS.md).
+
 ## URL patterns
 * YouTube: watch / youtu.be / embed / shorts links, or an 11-character id.
 * Vimeo: `vimeo.com/<id>`, `vimeo.com/<id>/<hash>` (unlisted), `player.vimeo.com/video/<id>?h=<hash>`, channel/group/album paths. A bare id needs the provider chosen explicitly. Look-alike hosts and unknown path shapes (e.g. `/../etc/<id>`) are rejected.
 * Twitch: `twitch.tv/videos/<id>`, `clips.twitch.tv/<slug>`, `twitch.tv/<channel>/clip/<slug>`. Channel (live) URLs are refused.
+* Direct video: `https://host/path/file.mp4|m4v|webm|ogv` (no credentials, port, query or fragment; host must be allowlisted by the server).
 * Netflix: `https://www.netflix.com/watch/<id>` (optional locale prefix). `/title/...`, http and look-alikes are rejected.
 
 ## Requirements and restrictions

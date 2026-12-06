@@ -1,0 +1,203 @@
+{
+  "category": "mock-netflix-page e2e (real Chromium x2 + real extension + real backend)",
+  "date": "2026-10-20T08:13:44.118Z",
+  "passed": 39,
+  "failed": 0,
+  "results": [
+    {
+      "name": "two independent Chromium profiles loaded the extension (different extension ids not required)",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "host profile: paired through the popup UI and connected to the real backend",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "viewer profile: paired through the popup UI and connected to the real backend",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "host extension shows role host / can control",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "viewer extension shows watch-only",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "server sees two live companion sockets",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "both participants are reported 'ready' on the right title (player_status)",
+      "ok": true,
+      "note": "Alice=ready,Bob=ready"
+    },
+    {
+      "name": "the real extension used the full player API adapter (netflix-cadmium) in both",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "viewer starts playing after the host plays",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "server state is playing",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "positions within 2.5 s while playing",
+      "ok": true,
+      "note": "A=3.59 B=3.60"
+    },
+    {
+      "name": "viewer pauses after the host pauses",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "paused positions within 1.2 s",
+      "ok": true,
+      "note": "A=4.46 B=4.47"
+    },
+    {
+      "name": "viewer follows the host's seek",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "no echo loop: exactly play, pause, seek reach the server (no extra explicit commands)",
+      "ok": true,
+      "note": "commands=play,pause,seek"
+    },
+    {
+      "name": "viewer's local pause is reverted (room keeps playing)",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "the server never received a command from the viewer's extension",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "direct video.currentTime was never written (both tabs)",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "viewer's extension notices the drop",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "viewer reconnects by itself (new ticket) and re-syncs to the room's state",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "late joiner starts playing on opening the title",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "late joiner lands near the room's projected position",
+      "ok": true,
+      "note": "joiner=2.02 room=1.96"
+    },
+    {
+      "name": "with two tabs on the same title exactly one is controlled",
+      "ok": true,
+      "note": "tab2 paused=true tab3 paused=false"
+    },
+    {
+      "name": "viewer on a different title is reported as wrong_title",
+      "ok": true,
+      "note": "wrong_title"
+    },
+    {
+      "name": "the wrong-title tab is NOT controlled by room commands",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "popup tells the viewer why",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "navigating back to the right title restores 'ready'",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "after the host switches title and both open it, both are 'ready' again",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "a buffering viewer causes no server commands (periodic host reports excluded)",
+      "ok": true,
+      "note": "explicit=none seq 30->36"
+    },
+    {
+      "name": "viewer still playing after the stall",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "API missing => extension falls back to the limited DOM adapter (diagnosed, not silent)",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "limited mode still syncs play",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "limited mode never seeks and never writes video.currentTime",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "limited mode is surfaced to the user",
+      "ok": true,
+      "note": "Limited sync (see below)"
+    },
+    {
+      "name": "web app revokes the viewer's pairing",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "viewer's extension drops to 'Not paired' immediately",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "after revocation room commands no longer reach that browser",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "revoked credential cannot mint a ticket any more",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "name": "no Netflix cookie/credential data exists anywhere in the extension tables",
+      "ok": true,
+      "note": ""
+    }
+  ]
+}

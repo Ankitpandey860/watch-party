@@ -11,7 +11,15 @@
 //
 // capabilities.sync   true  => play/pause/seek are synchronised across the room
 //                     false => the media is shown but cannot be remote-controlled (e.g. Twitch clips)
-import { parseYouTube, parseVimeo, parseTwitch, parseNetflix, explainTwitch } from "./parsers";
+import {
+  parseYouTube,
+  parseVimeo,
+  parseTwitch,
+  parseNetflix,
+  parseDirect,
+  explainTwitch,
+  explainDirect,
+} from "./parsers";
 
 const youtube = Object.freeze({
   id: "youtube",
@@ -89,7 +97,25 @@ const netflix = Object.freeze({
     "Paste the address of the playing title: https://www.netflix.com/watch/<number>. (Title pages like /title/… aren't playback pages.)",
 });
 
-const providers = Object.freeze([youtube, vimeo, twitch, netflix]);
+// Plays an authorized video FILE in a plain HTML5 <video> (public-domain / open-license / user-owned
+// sources found through Movies). The server only accepts hosts that an enabled media source declared.
+const direct = Object.freeze({
+  id: "direct",
+  label: "Direct video",
+  mode: "embedded",
+  placeholder: "Paste a link to an mp4 / webm video file…",
+  example: "https://archive.org/download/<item>/<file>.mp4",
+  capabilities: Object.freeze({ sync: true, play: true, pause: true, seek: true, rate: true }),
+  limitations: Object.freeze([
+    "Only video files from hosts the server has authorized (e.g. media found in Movies) can be played.",
+    "Your browser must support the file's format (mp4/h.264 and webm play almost everywhere).",
+  ]),
+  parse: parseDirect,
+  urlFor: (mediaId) => mediaId,
+  explain: explainDirect,
+});
+
+const providers = Object.freeze([youtube, vimeo, twitch, netflix, direct]);
 
 export const providerRegistry = {
   get: (id) => providers.find((p) => p.id === id) || null,
@@ -119,6 +145,12 @@ export const providerRegistry = {
     if (p) return p.explain(input);
     const live = explainTwitch(input);
     if (/Live Twitch/.test(live)) return live; // recognised-but-unsupported beats a generic message
+    if (
+      typeof input === "string" &&
+      /^https:\/\//i.test(input) &&
+      /\.(mp4|m4v|webm|ogv)$/i.test(input.split(/[?#]/)[0])
+    )
+      return explainDirect(input); // looks like a video file: say what is wrong with it
     return "That doesn't look like a supported video link or ID.";
   },
   /** Display URL for a media reference ("" when there is none). Defaults to YouTube for old callers. */

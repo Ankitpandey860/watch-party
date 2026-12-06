@@ -1,10 +1,10 @@
 # 🎬 Watch Party
 
 Watch YouTube, Vimeo, Twitch VODs and (via a browser extension) your own Netflix together in real time: synchronized play/pause/seek, live chat, host and moderator controls, and an
-interactive 3D (Three.js) interface. Accounts sign in with **Google** or an **e-mail one-time code**; friends join through
+interactive 3D (Three.js) interface. A **Movies** section finds legal (public-domain / open-license / your own) titles through pluggable sources, and optional **voice/video calls** (LiveKit) come with host/moderator moderation. Accounts sign in with **Google** or an **e-mail one-time code**; friends join through
 an **invite link with just a display name** (guest). Roles are decided by the server, never the client.
 
-Docs: [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/PROVIDERS.md](docs/PROVIDERS.md) · [docs/NETFLIX.md](docs/NETFLIX.md) · [docs/EXTENSION.md](docs/EXTENSION.md) · [docs/TESTING.md](docs/TESTING.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/PHASE0_BASELINE.md](docs/PHASE0_BASELINE.md)
+Docs: [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/PROVIDERS.md](docs/PROVIDERS.md) · [docs/MEDIA_PROVIDERS.md](docs/MEDIA_PROVIDERS.md) · [docs/AUDIO_VIDEO.md](docs/AUDIO_VIDEO.md) · [docs/API.md](docs/API.md) · [docs/SOCKET_EVENTS.md](docs/SOCKET_EVENTS.md) · [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) · [docs/NETFLIX.md](docs/NETFLIX.md) · [docs/EXTENSION.md](docs/EXTENSION.md) · [docs/TESTING.md](docs/TESTING.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) · [docs/PHASE0_BASELINE.md](docs/PHASE0_BASELINE.md)
 
 ## Quick start (local, no external services)
 Requires Node 20+.
@@ -26,6 +26,10 @@ Set `DATABASE_URL` to a Postgres connection string, then `npm run migrate` in `b
 ### Google OAuth / SMTP
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §4–5 and `backend/.env.example` (placeholders only: never commit real values).
 
+### Optional: Movies and calls
+* **Movies** works out of the box (Internet Archive public-domain collections; add your own catalogue with `MEDIA_LIBRARY_FILE`). Adding/removing a source = one manifest entry: [docs/MEDIA_PROVIDERS.md](docs/MEDIA_PROVIDERS.md).
+* **Calls** need a LiveKit server: set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (placeholders in `backend/.env.example`). Unset = calls disabled. See [docs/AUDIO_VIDEO.md](docs/AUDIO_VIDEO.md).
+
 ## Commands
 | Where | Command | What |
 |---|---|---|
@@ -46,6 +50,7 @@ server-side; no secrets in the repo. Details in [ARCHITECTURE.md](ARCHITECTURE.m
 * Single backend instance: rooms, socket tickets and rate limits live in memory; a restart drops rooms.
 * Render/Neon free tiers cold-start (about a minute / a few seconds).
 * Supported: YouTube, Vimeo, Twitch VODs, Netflix (extension). Plex, Jellyfin, Prime, Disney+ etc. are NOT implemented: see docs/PROVIDERS.md.
+* Real LiveKit/WebRTC calls and the live Internet Archive API were **not** reachable from the build environment: calls are tested against a fake media server, the archive adapter against a fake `fetch` (docs/AUDIO_VIDEO.md, docs/MEDIA_PROVIDERS.md).
 * Netflix has only been tested against a mock page, never real netflix.com (docs/NETFLIX.md).
 * Live Google, SMTP, Vercel-rewrite and real-device 3D performance have not been verified (tests use mocks/simulations).
 * Lockfiles: see DEPLOYMENT.md §3 (Vercel's install command is still to be confirmed).

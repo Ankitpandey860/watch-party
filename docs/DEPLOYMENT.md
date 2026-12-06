@@ -97,6 +97,11 @@ Failure lines (`SMTP send failed: class=…` / `Email API send failed: class=…
 
 When sending fails the user sees "We couldn't send the email" (503) and the code that was generated is invalidated.
 
+### 5b. Optional: voice/video calls and Movies
+* **Calls:** provision LiveKit (Cloud or self-hosted, public `wss://` URL, TLS, TURN: follow LiveKit's deployment guide) and set `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` on the Render service (environment only). No frontend variable and no database migration. Unset = calls disabled. Details and a manual verification checklist: [AUDIO_VIDEO.md](AUDIO_VIDEO.md).
+* **Movies:** works with defaults. Switch sources with `MEDIA_PROVIDERS` / `MEDIA_PROVIDERS_DISABLED`; point `MEDIA_LIBRARY_FILE` at your own catalogue (the file must exist on the server). See [MEDIA_PROVIDERS.md](MEDIA_PROVIDERS.md) and [ENVIRONMENT.md](ENVIRONMENT.md).
+* Both run inside the single backend instance (§8).
+
 ## 6. Rollback
 Vercel: promote the previous deployment. Render: redeploy the previous commit. Migrations are forward-only SQL files
 in `backend/migrations`; write a new migration to undo a change.

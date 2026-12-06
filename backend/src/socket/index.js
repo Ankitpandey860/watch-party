@@ -5,6 +5,7 @@ import { registerRoomHandlers } from "./handlers/roomHandlers.js";
 import { registerPlaybackHandlers } from "./handlers/playbackHandlers.js";
 import { registerRoleHandlers } from "./handlers/roleHandlers.js";
 import { registerChatHandlers } from "./handlers/chatHandlers.js";
+import { registerCallHandlers, createCallPublisher } from "./handlers/callHandlers.js";
 import { roomManager } from "../services/roomManager.js";
 import { playbackSnapshot } from "./socketUtils.js";
 import { logger } from "../utils/logger.js";
@@ -26,7 +27,7 @@ function authError(code) {
  * for an authenticated session; nothing the client says (userId, role, isHost...) is trusted.
  */
 export function initSocket(httpServer, ctx) {
-  const { sessions, tickets, config, extensions, companions } = ctx;
+  const { sessions, tickets, config, extensions, companions, calls } = ctx;
   const io = new Server(httpServer, {
     cors: socketCorsOptions,
     maxHttpBufferSize: MAX_SOCKET_PAYLOAD_BYTES,
@@ -37,6 +38,8 @@ export function initSocket(httpServer, ctx) {
       cb(null, !origin || isAllowedOrigin(origin, config.corsOrigins) || isExtensionOrigin(origin, config.extension.origins));
     },
   });
+
+  calls.bindPublisher(createCallPublisher(io));
 
   // sessionId -> sockets using it, so logout/revocation can cut them off immediately.
   const bySession = new Map();
@@ -154,6 +157,7 @@ export function initSocket(httpServer, ctx) {
     registerPlaybackHandlers(io, socket);
     registerRoleHandlers(io, socket);
     registerChatHandlers(io, socket);
+    registerCallHandlers(io, socket, { calls });
   });
 
   return io;

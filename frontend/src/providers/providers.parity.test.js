@@ -1,8 +1,9 @@
 // The frontend parsers mirror the backend's (which are the authority). This runs ONE corpus through
 // both and requires identical answers, so the two can never silently diverge.
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, beforeAll, afterAll } from "vitest";
 import frontend from "./index";
 import { providerRegistry as backend } from "../../../backend/src/providers/registry.js";
+import { setDirectMediaHosts } from "../../../backend/src/providers/direct.js";
 
 const CORPUS = [
   ["https://youtu.be/dQw4w9WgXcQ"],
@@ -47,9 +48,26 @@ const CORPUS = [
   [null],
   [5],
   [{}],
+  // direct video files (the backend additionally enforces a host allowlist; archive.org is allowed below)
+  ["https://archive.org/download/some_item/film.mp4"],
+  ["https://ia800000.us.archive.org/1/items/x/film.webm"],
+  ["https://archive.org/download/x/film.OGV"],
+  ["http://archive.org/download/x/film.mp4"],
+  ["https://u:p@archive.org/film.mp4"],
+  ["https://archive.org:8443/film.mp4"],
+  ["https://archive.org/film.mp4?token=1"],
+  ["https://archive.org/film.mp4#t=5"],
+  ["https://archive.org/film.txt"],
+  ["https://archive.org/a/../film.mp4"],
+  ["https://archive.org//film.mp4"],
+  ["https://archive.org/film.mp4", "direct"],
+  ["https://archive.org/film.mp4", "youtube"],
+  ["x".repeat(600)],
 ];
 
 describe("frontend parsers == backend parsers", () => {
+  beforeAll(() => setDirectMediaHosts(["archive.org"]));
+  afterAll(() => setDirectMediaHosts([]));
   test.each(CORPUS)("%j (hint %j)", (input, hint) => {
     const f = frontend.resolve(input, hint);
     const b = backend.resolveMedia(input, hint);

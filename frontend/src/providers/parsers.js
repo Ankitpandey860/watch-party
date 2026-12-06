@@ -125,3 +125,46 @@ export function parseNetflix(input) {
   const m = u.pathname.match(NF_WATCH);
   return m ? { mediaId: m[1], params: {} } : null;
 }
+
+// ---- Direct video file (HTML5 <video>) ---------------------------------------------------------
+// MIRRORS backend/src/providers/direct.js `analyseDirect`, EXCEPT the host allowlist: only the server
+// knows which hosts are authorized media sources, so it makes that final call and the UI shows its
+// explanation. Everything structural is checked here first so obvious mistakes never leave the browser.
+const DIRECT_FILE = /\.(mp4|m4v|webm|ogv)$/i;
+const DIRECT_MAX = 500;
+
+function analyseDirect(input) {
+  if (typeof input !== "string" || input.length > DIRECT_MAX)
+    return { reason: "That link is too long or isn't text." };
+  const raw = input.trim();
+  if (/(^|\/)\.\.?(\/|$)|%2e|\\/i.test(raw.replace(/^https?:\/\/[^/]*/i, "")))
+    return { reason: "That link's path is not allowed." };
+  let u;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { reason: "That isn't a valid link." };
+  }
+  if (u.protocol !== "https:") return { reason: "Only https video links are supported." };
+  if (u.username || u.password)
+    return { reason: "Links containing a username or password are refused." };
+  if (u.port) return { reason: "Links with a custom port are refused." };
+  if (u.search || u.hash)
+    return {
+      reason:
+        "Links with a query string or fragment are refused (they often contain access tokens).",
+    };
+  if (!DIRECT_FILE.test(u.pathname))
+    return { reason: "That doesn't look like an mp4, webm, ogv or m4v video file." };
+  if (u.pathname.includes("//")) return { reason: "That link's path is not allowed." };
+  return { mediaId: u.href };
+}
+
+export function parseDirect(input) {
+  const r = analyseDirect(input);
+  return r.mediaId ? { mediaId: r.mediaId, params: {} } : null;
+}
+
+export function explainDirect(input) {
+  return analyseDirect(input).reason || "That doesn't look like a supported video link.";
+}

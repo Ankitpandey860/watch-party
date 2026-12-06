@@ -1,0 +1,9 @@
+# Watch Party: crawler policy. robots.txt is NOT access control; private pages are protected by authentication.
+User-agent: *
+Allow: /
+# Private, per-room pages (invite codes). Never useful in search results.
+Disallow: /room/
+# Backend API (reached through the site's /api rewrite); not content.
+Disallow: /api/
+
+Sitemap: https://watch-party-lyart-ten.vercel.app/sitemap.xml

@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
+  Clapperboard,
   Hourglass,
   Link2Off,
   LogIn,
   MessageCircle,
+  Phone,
   ServerCrash,
   ShieldAlert,
   UserX,
@@ -26,10 +28,21 @@ import { Controls } from "../../components/Controls/Controls";
 import { VideoInput } from "../../components/VideoInput/VideoInput";
 import { ParticipantsPanel } from "../../components/Participants/ParticipantsPanel";
 import { ChatPanel } from "../../components/Chat/ChatPanel";
+import { MediaSection } from "../../components/Media/MediaSection";
+import { CallPanel } from "../../components/Call/CallPanel";
+import { CallPeoplePanel } from "../../components/Call/CallPeoplePanel";
+import { CallProvider } from "../../context/CallContext";
 import { useAuth } from "../../context/AuthContext";
 import { useRoom } from "../../context/RoomContext";
 import roomService from "../../services/roomService";
 import { cn } from "../../utils/cn";
+
+const SIDEBAR_TABS = [
+  { id: "participants", label: "People", Icon: Users },
+  { id: "chat", label: "Chat", Icon: MessageCircle },
+  { id: "movies", label: "Movies", Icon: Clapperboard },
+  { id: "call", label: "Call", Icon: Phone },
+];
 
 const CONNECTION_BADGE = {
   connecting: { tone: "warning", label: "Connecting…" },
@@ -209,6 +222,12 @@ export function RoomPage() {
   };
 
   const canControl = room.role === "host" || room.role === "moderator";
+  // Sharing a Movies source reuses the existing change_video event: the server decides who may do it.
+  const shareSource = (source, item) => {
+    room.changeVideo(source.playbackUrl, "direct");
+    toast.success(`Sharing “${item.title}” with the room`);
+    return true;
+  };
   const homeButton = (
     <Button variant="outline" onClick={() => navigate({ to: "/" })}>
       Back to home
@@ -350,116 +369,117 @@ export function RoomPage() {
     );
 
   return (
-    <div className="relative min-h-dvh">
-      {/* Decorative 3D backdrop: one orb per person, glow follows play/pause. Sits behind everything; the video stays flat. */}
-      <div className="pointer-events-none fixed inset-0 -z-0">
-        <ThreeBackdrop
-          variant="room"
-          interactive={false}
-          playing={room.playback.playing}
-          participants={room.participants}
-        />
-        <div className="absolute inset-0 bg-background/70" />
-      </div>
-
-      <TopBar returnTo={`/room/${roomId}`}>
-        <Badge tone={badge.tone} dot>
-          {badge.label}
-        </Badge>
-      </TopBar>
-
-      {room.connectionStatus === "reconnecting" && (
-        <div
-          role="status"
-          className="relative z-20 border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-sm text-warning"
-        >
-          <WifiOff className="mr-2 inline h-4 w-4" aria-hidden="true" />
-          Connection lost. Reconnecting… your place in the room is saved.
-          <button
-            type="button"
-            onClick={retryConnection}
-            className="ml-3 font-medium underline underline-offset-2"
-          >
-            Retry now
-          </button>
-        </div>
-      )}
-
-      <main className="relative z-10 mx-auto grid max-w-7xl gap-4 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-4">
-          <RoomInfo
-            roomId={room.roomId || roomId}
-            role={room.role}
-            userCount={room.participants.filter((p) => p.online).length}
-            onLeave={handleLeave}
-          />
-          <PlayerHost
-            provider={room.provider}
-            videoUrl={room.videoUrl}
+    <CallProvider>
+      <div className="relative min-h-dvh">
+        {/* Decorative 3D backdrop: one orb per person, glow follows play/pause. Sits behind everything; the video stays flat. */}
+        <div className="pointer-events-none fixed inset-0 -z-0">
+          <ThreeBackdrop
+            variant="room"
+            interactive={false}
             playing={room.playback.playing}
+            participants={room.participants}
           />
-          <Controls
-            playing={room.playback.playing}
-            currentTime={room.playback.currentTime}
-            duration={room.playback.duration}
-            volume={room.playback.volume}
-            disabled={!canControl}
-            onPlay={room.play}
-            onPause={room.pause}
-            onSeek={room.seek}
-            onVolume={(v) => room.updatePlayback({ volume: v })}
-          />
-          <VideoInput disabled={!canControl} onChangeVideo={room.changeVideo} />
+          <div className="absolute inset-0 bg-background/70" />
         </div>
 
-        <div className="flex h-[32rem] flex-col gap-3 lg:sticky lg:top-20 lg:h-[calc(100dvh-6rem)]">
+        <TopBar returnTo={`/room/${roomId}`}>
+          <Badge tone={badge.tone} dot>
+            {badge.label}
+          </Badge>
+        </TopBar>
+
+        {room.connectionStatus === "reconnecting" && (
           <div
-            role="tablist"
-            aria-label="Room panels"
-            className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-1"
+            role="status"
+            className="relative z-20 border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-sm text-warning"
           >
+            <WifiOff className="mr-2 inline h-4 w-4" aria-hidden="true" />
+            Connection lost. Reconnecting… your place in the room is saved.
             <button
               type="button"
-              role="tab"
-              aria-selected={sidebarTab === "participants"}
-              onClick={() => setSidebarTab("participants")}
-              className={tabClass(sidebarTab === "participants")}
+              onClick={retryConnection}
+              className="ml-3 font-medium underline underline-offset-2"
             >
-              <Users className="h-3.5 w-3.5" aria-hidden="true" /> People
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sidebarTab === "chat"}
-              onClick={() => setSidebarTab("chat")}
-              className={tabClass(sidebarTab === "chat")}
-            >
-              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> Chat
+              Retry now
             </button>
           </div>
-          <div className="min-h-0 flex-1" role="tabpanel">
-            {sidebarTab === "participants" ? (
-              <ParticipantsPanel
-                participants={room.participants}
-                currentUserId={room.userId}
-                role={room.role}
-                onPromote={(id) => room.assignRole(id, "moderator")}
-                onDemote={(id) => room.assignRole(id, "participant")}
-                onRemove={room.removeParticipant}
-                onTransferHost={room.transferHost}
-              />
-            ) : (
-              <ChatPanel
-                messages={room.messages}
-                currentUserId={room.userId}
-                connected={room.connectionStatus === "connected"}
-                onSend={room.sendMessage}
-              />
-            )}
+        )}
+
+        <main className="relative z-10 mx-auto grid max-w-7xl gap-4 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 space-y-4">
+            <RoomInfo
+              roomId={room.roomId || roomId}
+              role={room.role}
+              userCount={room.participants.filter((p) => p.online).length}
+              onLeave={handleLeave}
+            />
+            <PlayerHost
+              provider={room.provider}
+              videoUrl={room.videoUrl}
+              playing={room.playback.playing}
+            />
+            <Controls
+              playing={room.playback.playing}
+              currentTime={room.playback.currentTime}
+              duration={room.playback.duration}
+              volume={room.playback.volume}
+              disabled={!canControl}
+              onPlay={room.play}
+              onPause={room.pause}
+              onSeek={room.seek}
+              onVolume={(v) => room.updatePlayback({ volume: v })}
+            />
+            <VideoInput disabled={!canControl} onChangeVideo={room.changeVideo} />
+            <CallPanel />
           </div>
-        </div>
-      </main>
-    </div>
+
+          <div className="flex h-[32rem] flex-col gap-3 lg:sticky lg:top-20 lg:h-[calc(100dvh-6rem)]">
+            <div
+              role="tablist"
+              aria-label="Room panels"
+              className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-1"
+            >
+              {SIDEBAR_TABS.map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={sidebarTab === id}
+                  onClick={() => setSidebarTab(id)}
+                  className={tabClass(sidebarTab === id)}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {label}
+                </button>
+              ))}
+            </div>
+            <div className="min-h-0 flex-1" role="tabpanel">
+              {sidebarTab === "movies" ? (
+                <MediaSection canShare={canControl} onShare={shareSource} />
+              ) : sidebarTab === "call" ? (
+                <CallPeoplePanel currentUserId={room.userId} role={room.role} />
+              ) : sidebarTab === "participants" ? (
+                <ParticipantsPanel
+                  participants={room.participants}
+                  currentUserId={room.userId}
+                  role={room.role}
+                  onPromote={(id) => room.assignRole(id, "moderator")}
+                  onDemote={(id) => room.assignRole(id, "participant")}
+                  onRemove={room.removeParticipant}
+                  onTransferHost={room.transferHost}
+                />
+              ) : (
+                <ChatPanel
+                  messages={room.messages}
+                  currentUserId={room.userId}
+                  connected={room.connectionStatus === "connected"}
+                  onSend={room.sendMessage}
+                />
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
+    </CallProvider>
   );
 }
 

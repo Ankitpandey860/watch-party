@@ -8,6 +8,7 @@ import { config } from "../../config/env.js";
 import { emitError, broadcastParticipants, dropCompanions } from "../socketUtils.js";
 import { onPayload, onSignal } from "../safeHandler.js";
 import { logger } from "../../utils/logger.js";
+import { roomEvents } from "../../services/roomEvents.js";
 
 function announceHostChange(io, room) {
   io.to(room.roomId).emit(SERVER_EVENTS.HOST_CHANGED, { hostId: room.hostId, participants: room.publicRoster() });
@@ -133,6 +134,7 @@ export function registerRoomHandlers(io, socket) {
     if (!participant || participant.socketId !== socket.id) return; // stale/replaced connection
 
     participant.markOffline();
+    roomEvents.announce("participant_offline", { room, userId });
     broadcastParticipants(io, room);
 
     if (room.hostId === userId) scheduleHostFailover(io, room, userId);

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createAuthRoutes } from "./authRoutes.js";
 import { createExtensionRoutes } from "./extensionRoutes.js";
 import { createRoomRoutes } from "./roomRoutes.js";
+import { createMediaRoutes } from "./mediaRoutes.js";
 import { attachPrincipal } from "../middlewares/auth.js";
 
 export function createApiRouter(ctx) {
@@ -24,5 +25,6 @@ export function createApiRouter(ctx) {
   router.use("/auth", createAuthRoutes(ctx));
   router.use("/rooms", createRoomRoutes(ctx));
   router.use("/extension", createExtensionRoutes(ctx));
+  router.use("/media", createMediaRoutes(ctx));
   return router;
 }
