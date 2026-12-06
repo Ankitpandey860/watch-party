@@ -3,6 +3,7 @@ import { generateRoomCode, normalizeRoomId } from "../utils/idGenerator.js";
 import { config } from "../config/env.js";
 import { AppError, ERROR_CODES } from "../constants/errors.js";
 import { logger } from "../utils/logger.js";
+import { roomEvents } from "./roomEvents.js";
 
 /**
  * In-memory room store. SINGLE-INSTANCE ASSUMPTION: rooms live in this process only, so running
@@ -55,7 +56,7 @@ class RoomManager {
   deleteRoom(roomId) {
     const id = normalizeRoomId(roomId);
     const room = this.rooms.get(id);
-    if (room) room.dispose();
+    if (room) { room.dispose(); roomEvents.announce("room_deleted", { room }); }
     this.rooms.delete(id);
     logger.info(`Room deleted: ${id}`);
   }

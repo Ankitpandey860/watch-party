@@ -1,4 +1,6 @@
 import { ROLES } from "../constants/roles.js";
+import { CallModeration } from "./CallModeration.js";
+import { roomEvents } from "../services/roomEvents.js";
 
 // How many chat messages we keep in memory per room (a live chat, not a persisted history).
 const MAX_STORED_MESSAGES = 100;
@@ -24,6 +26,7 @@ export class Room {
     /** Principal ids that were removed by the host and may not come back. */
     this.bans = new Set();
     this.messages = [];
+    this.callModeration = new CallModeration(); // audio moderation state (mute-all, individual mutes, call blocks)
 
     // Single source of truth for playback; clients only mirror this.
     this.currentVideo = { provider: null, videoId: null, mediaParams: null, playing: false, currentTime: 0, rate: 1, updatedAt: Date.now(), seq: 0 };
@@ -52,6 +55,7 @@ export class Room {
     if (p) p.clearDisconnectTimer();
     this.participants.delete(id);
     this.touch();
+    if (p) roomEvents.announce("participant_removed", { room: this, userId: id });
   }
 
   isBanned(id) {
@@ -114,6 +118,7 @@ export class Room {
     this.hostId = userId;
     this.ownerId = userId;
     this.actingHost = null;
+    roomEvents.announce("roles_changed", { room: this });
   }
 
   /** Temporarily promotes `participant` while the owner is away; remembers their previous role. */
@@ -123,6 +128,7 @@ export class Room {
     this.actingHost = { id: participant.id, previousRole: participant.role };
     participant.role = ROLES.HOST;
     this.hostId = participant.id;
+    roomEvents.announce("roles_changed", { room: this });
   }
 
   /** The owner is back: they become host again and the acting host returns to their previous role. */
@@ -136,6 +142,7 @@ export class Room {
     if (current && current.id !== owner.id && current.role === ROLES.HOST) current.role = ROLES.MODERATOR;
     owner.role = ROLES.HOST;
     this.hostId = owner.id;
+    roomEvents.announce("roles_changed", { room: this });
   }
 
   /** Best candidate to cover for an absent host: online SIGNED-IN users only (guests can never host). */

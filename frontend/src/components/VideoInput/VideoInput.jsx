@@ -98,7 +98,9 @@ export function VideoInput({ disabled, disabledMessage, onChangeVideo }) {
       {(resolved || shown) && (
         <div className="mt-3 space-y-2 text-xs text-muted-foreground" data-testid="provider-info">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone="neutral">{providerRegistry.labelFor(resolved?.provider || shown.id)}</Badge>
+            <Badge tone="neutral">
+              {providerRegistry.labelFor(resolved?.provider || shown.id)}
+            </Badge>
             {shown?.mode === "companion" && <Badge tone="neutral">Needs browser extension</Badge>}
             {capabilitySummary(caps).map((c) => (
               <Badge key={c} tone={caps?.sync ? "playing" : "paused"}>
@@ -109,9 +111,11 @@ export function VideoInput({ disabled, disabledMessage, onChangeVideo }) {
           <details>
             <summary className="cursor-pointer select-none">Limitations</summary>
             <ul className="mt-1 list-disc space-y-0.5 pl-5">
-              {(providerRegistry.get(resolved?.provider || shown.id)?.limitations || []).map((l) => (
-                <li key={l}>{l}</li>
-              ))}
+              {(providerRegistry.get(resolved?.provider || shown.id)?.limitations || []).map(
+                (l) => (
+                  <li key={l}>{l}</li>
+                ),
+              )}
             </ul>
           </details>
         </div>

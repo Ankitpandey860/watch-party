@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "../context/AuthContext";
 import { RoomProvider } from "../context/RoomContext";
 import { Toaster } from "../components/ui/sonner";
+import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -80,22 +81,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Watchly — Watch YouTube Together" },
-      {
-        name: "description",
-        content:
-          "Create synced YouTube watch parties with friends. Host rooms, share videos, and enjoy together in real time.",
-      },
-      { name: "author", content: "Watchly" },
-      { property: "og:title", content: "Watchly — Watch YouTube Together" },
-      {
-        property: "og:description",
-        content:
-          "Create synced YouTube watch parties with friends. Host rooms, share videos, and enjoy together in real time.",
-      },
+      // Defaults for any page that does not set its own (e.g. the 404 page). Indexable public pages
+      // override these through publicPageHead(); private pages add noindex in their own route.
+      { title: HOME_TITLE },
+      { name: "description", content: HOME_DESCRIPTION },
+      { property: "og:title", content: HOME_TITLE },
+      { property: "og:description", content: HOME_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { property: "og:site_name", content: SITE_NAME },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       {

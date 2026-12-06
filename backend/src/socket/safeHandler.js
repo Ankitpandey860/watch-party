@@ -77,15 +77,21 @@ export function onSignal(socket, event, handler, opts = {}) {
   });
 }
 
+function fail(socket, event, err) {
+  if (err instanceof AppError) {
+    emitError(socket, err); // expected, client-facing (e.g. NOT_AUTHORIZED)
+    return;
+  }
+  logger.error(`Unexpected error in "${event}" handler for socket ${socket.id}:`, err);
+  emitError(socket, err); // non-AppError -> generic INTERNAL_ERROR, nothing else exposed
+}
+
 function run(socket, event, fn) {
   try {
-    fn();
+    const out = fn();
+    // Handlers may be async (e.g. calling the media server); a rejection gets the same containment.
+    if (out && typeof out.then === "function") out.then(undefined, (err) => fail(socket, event, err));
   } catch (err) {
-    if (err instanceof AppError) {
-      emitError(socket, err); // expected, client-facing (e.g. NOT_AUTHORIZED)
-      return;
-    }
-    logger.error(`Unexpected error in "${event}" handler for socket ${socket.id}:`, err);
-    emitError(socket, err); // non-AppError -> generic INTERNAL_ERROR, nothing else exposed
+    fail(socket, event, err);
   }
 }

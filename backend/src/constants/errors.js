@@ -32,6 +32,15 @@ export const ERROR_CODES = Object.freeze({
   MEDIA_MISMATCH: "MEDIA_MISMATCH", // command refers to a different title/provider than the room is on
   UNSUPPORTED_MEDIA: "UNSUPPORTED_MEDIA",
   PAIRING_INVALID: "PAIRING_INVALID",
+  // --- media discovery
+  MEDIA_NOT_FOUND: "MEDIA_NOT_FOUND",
+  MEDIA_UNAVAILABLE: "MEDIA_UNAVAILABLE", // every provider that could answer failed or timed out
+  // --- audio/video calls
+  CALL_UNAVAILABLE: "CALL_UNAVAILABLE", // no media server configured, or it could not be reached
+  CALL_MUTED: "CALL_MUTED", // an action that the room's moderation state forbids
+  CALL_FULL: "CALL_FULL",
+  CALL_BLOCKED: "CALL_BLOCKED", // removed from the call by the host/a moderator
+  CALL_NOT_JOINED: "CALL_NOT_JOINED",
 });
 
 export class AppError extends Error {

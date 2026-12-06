@@ -127,7 +127,7 @@ async function makeDb() {
 }
 
 // ---- server ----------------------------------------------------------------------------------
-export async function startServer({ env = {}, mailerTransport } = {}) {
+export async function startServer({ env = {}, mailerTransport, contextOptions = {} } = {}) {
   for (const [k, v] of Object.entries({ ...DEFAULT_ENV, ...env })) process.env[k] = v;
 
   const { createApp } = await import("../../src/app.js");
@@ -147,6 +147,7 @@ export async function startServer({ env = {}, mailerTransport } = {}) {
     mailerTransport: mailerTransport || { sendMail: async (msg) => { outbox.push(msg); return {}; } },
     googleFetch: google.fetchImpl,
     googleJwks: google.jwks,
+    ...contextOptions,
   });
   ctx.startMaintenance();
 

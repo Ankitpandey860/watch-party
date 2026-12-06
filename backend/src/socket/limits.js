@@ -6,6 +6,8 @@ export const BUCKETS = Object.freeze({
   playback: { capacity: 20, refillPerSec: 5 },
   admin: { capacity: 10, refillPerSec: 1 },
   join: { capacity: 5, refillPerSec: 0.2 },
+  call: { capacity: 10, refillPerSec: 1 },
+  callMedia: { capacity: 20, refillPerSec: 4 },
 });
 
 // A socket that keeps tripping the limiter is dropped (it reconnects with a fresh ticket if legitimate).

@@ -97,6 +97,21 @@ export function loadConfig(env = process.env) {
       const apiKey = env.EMAIL_API_KEY || "";
       return Object.freeze({ provider, apiKey, from, enabled: known && Boolean(apiKey && from) });
     })(),
+    media: Object.freeze({
+      timeoutMs: Math.max(500, num(env.MEDIA_PROVIDER_TIMEOUT_MS, 6000)),
+      cacheTtlMs: Math.max(0, num(env.MEDIA_CACHE_TTL_SECONDS, 60)) * 1000,
+      directHosts: Object.freeze(String(env.DIRECT_MEDIA_HOSTS || "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean)),
+    }),
+    // Real-time audio/video through a LiveKit SFU. Calls are enabled only when all three LIVEKIT_* values are set.
+    // The API secret never leaves the server; clients only ever receive the public URL and a short-lived token.
+    calls: Object.freeze({
+      url: String(env.LIVEKIT_URL || "").trim(),
+      apiKey: String(env.LIVEKIT_API_KEY || "").trim(),
+      apiSecret: String(env.LIVEKIT_API_SECRET || "").trim(),
+      tokenTtlSeconds: Math.max(60, num(env.CALL_TOKEN_TTL_SECONDS, 600)),
+      reconnectGraceMs: Math.max(0, num(env.CALL_RECONNECT_GRACE_SECONDS, 20)) * 1000,
+      maxParticipants: Math.max(2, Math.floor(num(env.CALL_MAX_PARTICIPANTS, 12))),
+    }),
     session: Object.freeze({
       userTtlMs: num(env.SESSION_TTL_DAYS, 30) * 86_400_000,
       guestTtlMs: num(env.GUEST_SESSION_TTL_HOURS, 12) * 3_600_000,
@@ -143,6 +158,7 @@ export function loadConfig(env = process.env) {
       ticketPerSession: num(env.RL_TICKET_PER_SESSION, 30),
       oauthStartPerIp: num(env.RL_OAUTH_START_PER_IP, 30),
       apiPerIp: num(env.RL_API_PER_IP, 600),
+      mediaPerPrincipal: num(env.RL_MEDIA_PER_PRINCIPAL, 60),
       extPairCreatePerSession: num(env.RL_EXT_PAIR_CREATE_PER_SESSION, 20),
       extPairRedeemPerIp: num(env.RL_EXT_PAIR_REDEEM_PER_IP, 20),
       extPairRedeemGlobal: num(env.RL_EXT_PAIR_REDEEM_GLOBAL, 300),

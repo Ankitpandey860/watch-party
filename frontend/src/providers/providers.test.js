@@ -8,12 +8,14 @@ describe("provider registry (frontend)", () => {
       "vimeo",
       "twitch",
       "netflix",
+      "direct", // authorized video files (Movies section) in an HTML5 <video>
     ]);
     expect(providerRegistry.list().map((p) => p.mode)).toEqual([
       "embedded",
       "embedded",
       "embedded",
       "companion",
+      "embedded",
     ]);
   });
   test("every provider states its capabilities and limitations explicitly", () => {

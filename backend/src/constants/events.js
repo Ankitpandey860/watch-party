@@ -19,6 +19,17 @@ export const CLIENT_EVENTS = Object.freeze({
   SET_RATE: "set_rate",
   UPDATE_ROOM_SETTINGS: "update_room_settings",
   PLAYER_STATUS: "player_status", // a participant reports whether their own player is on the right title
+  // Audio/video call (media itself flows over WebRTC through the SFU, never over Socket.IO)
+  CALL_GET_STATE: "call_get_state",
+  CALL_JOIN: "call_join",
+  CALL_LEAVE: "call_leave",
+  CALL_MEDIA_STATE: "call_media_state", // self-reported mic/camera on-off, for other people's status icons
+  CALL_MUTE_ALL: "call_mute_all",
+  CALL_UNMUTE_ALL: "call_unmute_all",
+  CALL_MUTE: "call_mute",
+  CALL_UNMUTE: "call_unmute",
+  CALL_REMOVE: "call_remove",
+  CALL_ALLOW: "call_allow", // lets someone removed from the call back in
 });
 
 // Server -> Client
@@ -37,6 +48,10 @@ export const SERVER_EVENTS = Object.freeze({
   EXTENSION_STATUS: "extension_status", // to the user's own web sockets: their paired extension connected/disconnected
   COMPANION_READY: "companion_ready", // to an extension socket right after it attached to its room
   COMPANION_ENDED: "companion_ended", // to an extension socket just before it is cut off (reason included)
+  CALL_STATE: "call_state", // room-wide: who is in the call, their A/V status, moderation flags
+  CALL_CREDENTIALS: "call_credentials", // to the requester only: SFU url + short-lived token
+  CALL_FORCED_MUTE: "call_forced_mute", // to the muted participant: stop publishing your microphone
+  CALL_ENDED: "call_ended", // to one participant: your call session ended (removed / room closed / disconnected)
   AUTH_EXPIRED: "auth_expired", // session ended (expired / logged out / revoked); the socket is then closed
   ERROR: "error_event", // "error" is a reserved Socket.IO event name, so we use our own
 });

@@ -6,6 +6,7 @@ import { AppError, ERROR_CODES } from "../../constants/errors.js";
 import { onPayload } from "../safeHandler.js";
 import { dropCompanions } from "../socketUtils.js";
 import { logger } from "../../utils/logger.js";
+import { roomEvents } from "../../services/roomEvents.js";
 
 function getRoomAndHost(socket) {
   const { roomId, userId } = socket.data;
@@ -47,6 +48,7 @@ export function registerRoleHandlers(io, socket) {
     }
 
     target.role = role;
+    roomEvents.announce("roles_changed", { room });
     io.to(room.roomId).emit(SERVER_EVENTS.ROLE_ASSIGNED, {
       userId: target.id, username: target.username, role: target.role, participants: room.publicRoster(),
     });

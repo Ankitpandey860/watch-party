@@ -7,6 +7,8 @@
 | Extension unit | `cd extension && npm ci && npm test && npm run lint` | fake chrome/player |
 | Mock e2e | `cd extension && npm run build:test && xvfb-run -a node e2e/run.mjs` | needs Chromium (`PLAYWRIGHT_BROWSERS_PATH`); writes `e2e/last-run.json`. Uses a MOCK Netflix page. |
 
+New suites: backend `media-registry`, `media-adapters`, `media-api`, `direct-playback`, `calls` (fake media server); frontend `MediaSection`, `mediaService`, `DirectPlayer`, `html5`, `CallContext`, `deviceErrors`. None of them uses a real LiveKit server, real archive.org or real WebRTC.
+
 Results are recorded in the release report, not hard-coded here.
 
 ## Real-Netflix checklist (manual; two profiles, two Netflix accounts)

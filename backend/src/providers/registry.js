@@ -2,6 +2,7 @@ import { youtubeProvider } from "./youtube.js";
 import { vimeoProvider } from "./vimeo.js";
 import { twitchProvider } from "./twitch.js";
 import { netflixProvider } from "./netflix.js";
+import { directProvider } from "./direct.js";
 
 /**
  * Provider registry. Room/playback code only ever calls resolveMedia(); it never mentions a
@@ -46,6 +47,7 @@ export function createProviderRegistry(initial = []) {
         for (const q of providers.values()) {
           const msg = q.explain?.(input);
           if (msg && /Live Twitch/.test(msg)) return msg; // a recognised-but-unsupported input beats a generic message
+          if (q.id === "direct" && /^https:\/\//i.test(String(input)) && /\.(mp4|m4v|webm|ogv)$/i.test(String(input).split(/[?#]/)[0])) return msg;
         }
       }
       return "That doesn't look like a supported video link or ID.";
@@ -55,4 +57,4 @@ export function createProviderRegistry(initial = []) {
   return registry;
 }
 
-export const providerRegistry = createProviderRegistry([youtubeProvider, vimeoProvider, twitchProvider, netflixProvider]);
+export const providerRegistry = createProviderRegistry([youtubeProvider, vimeoProvider, twitchProvider, netflixProvider, directProvider]);

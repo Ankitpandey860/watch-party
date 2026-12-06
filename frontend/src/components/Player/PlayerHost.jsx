@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import providerRegistry from "../../providers";
 import { Player as YouTubePlayer } from "./Player";
 import { NetflixCompanion } from "./NetflixCompanion";
+import { DirectPlayer } from "./DirectPlayer";
 
 // Vimeo/Twitch are code-split: a YouTube-only room never downloads their glue code (the Vimeo SDK
 // itself is a dynamic import on top of that).
@@ -15,6 +16,7 @@ const PLAYERS = {
   vimeo: VimeoPlayer,
   twitch: TwitchPlayer,
   netflix: NetflixCompanion,
+  direct: DirectPlayer,
 };
 
 /** Renders the player for the room's current provider (defaults to the first registered one). */

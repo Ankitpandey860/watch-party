@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": "my-short-film",
+      "title": "My Short Film",
+      "description": "A film I made. Replace this catalogue with media you own or are licensed to share.",
+      "year": 2021,
+      "type": "movie",
+      "poster": "https://media.example.com/my-short-film.jpg",
+      "license": "Own work",
+      "sources": [
+        { "label": "1080p MP4", "url": "https://media.example.com/my-short-film.mp4", "basis": "user-owned", "mimeType": "video/mp4", "attribution": "Me" }
+      ]
+    }
+  ]
+}
